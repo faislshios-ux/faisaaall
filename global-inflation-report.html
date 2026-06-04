@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التضخم المالي العالمي 2024</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #000;
+  font-family: 'Cairo', 'Manrope', sans-serif;
+}
+
+.deck-stage {
+  position: absolute;
+  width: 1920px; height: 1080px;
+  transform-origin: top left;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px; height: 1080px;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.slide.active {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ─── SLIDE 1: COVER ─── */
+#slide-1 {
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+}
+
+.s1-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 48px 80px 0;
+}
+
+.s1-logo {
+  font-family: 'Manrope', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #4361ee;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.s1-date {
+  font-size: 20px;
+  color: #555;
+  font-weight: 500;
+  font-family: 'Manrope', sans-serif;
+}
+
+.s1-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 0 80px;
+  gap: 100px;
+}
+
+.s1-left {
+  flex: 1.2;
+}
+
+.s1-tag {
+  display: inline-block;
+  background: #4361ee;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 10px 28px;
+  border-radius: 4px;
+  margin-bottom: 40px;
+  font-family: 'Cairo', sans-serif;
+  letter-spacing: 1px;
+}
+
+.s1-title {
+  font-size: 102px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.0;
+  font-family: 'Cairo', sans-serif;
+  margin-bottom: 20px;
+}
+
+.s1-title span {
+  color: #4361ee;
+}
+
+.s1-subtitle {
+  font-size: 28px;
+  color: #888;
+  font-weight: 400;
+  font-family: 'Manrope', sans-serif;
+  margin-bottom: 60px;
+  line-height: 1.5;
+}
+
+.s1-right {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.kpi-card {
+  background: #141414;
+  border: 1px solid #222;
+  border-radius: 16px;
+  padding: 40px 36px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.kpi-card:hover {
+  border-color: #4361ee;
+  transform: translateY(-4px);
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: #4361ee;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s ease;
+}
+
+.kpi-card.animated::before {
+  transform: scaleX(1);
+}
+
+.kpi-card:nth-child(2)::before { background: #e63946; }
+.kpi-card:nth-child(3)::before { background: #2ec4b6; }
+.kpi-card:nth-child(4)::before { background: #ff9f1c; }
+
+.kpi-label {
+  font-size: 17px;
+  color: #666;
+  font-weight: 500;
+  font-family: 'Cairo', sans-serif;
+  margin-bottom: 16px;
+}
+
+.kpi-value {
+  font-size: 58px;
+  font-weight: 800;
+  color: #fff;
+  font-family: 'Manrope', sans-serif;
+  line-height: 1;
+}
+
+.kpi-value .unit {
+  font-size: 28px;
+  color: #555;
+  font-weight: 500;
+}
+
+.kpi-change {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 600;
+  font-family: 'Manrope', sans-serif;
+}
+
+.kpi-change.up { color: #e63946; }
+.kpi-change.down { color: #2ec4b6; }
+
+.s1-footer {
+  padding: 32px 80px;
+  border-top: 1px solid #1a1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.s1-footer-text {
+  font-size: 18px;
+  color: #444;
+  font-family: 'Manrope', sans-serif;
+}
+
+.slide-counter {
+  font-size: 18px;
+  color: #333;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+}
+
+/* ─── SLIDE 2: LINE CHART ─── */
+#slide-2 {
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-header {
+  padding: 44px 80px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.slide-section-num {
+  font-size: 90px;
+  font-weight: 800;
+  color: #1a1a1a;
+  font-family: 'Manrope', sans-serif;
+  line-height: 1;
+  user-select: none;
+}
+
+.slide-title-block {
+  text-align: right;
+}
+
+.slide-title {
+  font-size: 52px;
+  font-weight: 900;
+  color: #ffffff;
+  font-family: 'Cairo', sans-serif;
+  line-height: 1.1;
+}
+
+.slide-title span { color: #4361ee; }
+
+.slide-desc {
+  font-size: 20px;
+  color: #666;
+  font-weight: 400;
+  font-family: 'Cairo', sans-serif;
+  margin-top: 8px;
+}
+
+.slide-body {
+  flex: 1;
+  padding: 30px 80px 0;
+  display: flex;
+  gap: 48px;
+  align-items: stretch;
+}
+
+.chart-container {
+  flex: 1;
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 20px;
+  padding: 36px;
+  position: relative;
+}
+
+.chart-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  font-family: 'Cairo', sans-serif;
+  margin-bottom: 20px;
+}
+
+.chart-canvas-wrap {
+  width: 100%;
+  height: calc(100% - 50px);
+  position: relative;
+}
+
+.stats-column {
+  width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stat-box {
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 16px;
+  padding: 28px 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.stat-box:hover {
+  border-color: #4361ee;
+  transform: translateX(-4px);
+}
+
+.stat-box-label {
+  font-size: 16px;
+  color: #555;
+  font-family: 'Cairo', sans-serif;
+  margin-bottom: 8px;
+}
+
+.stat-box-value {
+  font-size: 44px;
+  font-weight: 800;
+  font-family: 'Manrope', sans-serif;
+  color: #fff;
+  line-height: 1;
+}
+
+.stat-box-sub {
+  font-size: 15px;
+  color: #555;
+  font-family: 'Cairo', sans-serif;
+  margin-top: 8px;
+}
+
+.slide-footer {
+  padding: 24px 80px;
+  border-top: 1px solid #141414;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-source {
+  font-size: 16px;
+  color: #333;
+  font-family: 'Manrope', sans-serif;
+}
+
+/* ─── SLIDE 3: BAR + DONUT ─── */
+#slide-3 {
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+}
+
+.two-chart-body {
+  flex: 1;
+  padding: 28px 80px 0;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+}
+
+/* ─── SLIDE 4: FORECAST ─── */
+#slide-4 {
+  background: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+}
+
+.s4-body {
+  flex: 1;
+  padding: 28px 80px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.s4-top {
+  flex: 1;
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 20px;
+  padding: 32px;
+}
+
+.s4-bottom {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding-bottom: 8px;
+}
+
+.impact-card {
+  background: #111;
+  border: 1px solid #1e1e1e;
+  border-radius: 16px;
+  padding: 28px 24px;
+  transition: border-color 0.3s, transform 0.3s;
+  cursor: default;
+}
+
+.impact-card:hover {
+  border-color: #4361ee;
+  transform: translateY(-6px);
+}
+
+.impact-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+}
+
+.impact-card-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+  font-family: 'Cairo', sans-serif;
+  margin-bottom: 8px;
+}
+
+.impact-card-desc {
+  font-size: 16px;
+  color: #666;
+  font-family: 'Cairo', sans-serif;
+  line-height: 1.6;
+}
+
+/* ─── NAVIGATION ─── */
+.nav-controls {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  z-index: 1000;
+  background: rgba(10,10,10,0.9);
+  border: 1px solid #222;
+  border-radius: 50px;
+  padding: 12px 28px;
+  backdrop-filter: blur(12px);
+}
+
+.nav-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  font-family: 'Manrope', sans-serif;
+}
+
+.nav-btn:hover {
+  background: #4361ee;
+  border-color: #4361ee;
+  transform: scale(1.1);
+}
+
+.nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.nav-dots {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.nav-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #333;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s, width 0.3s;
+}
+
+.nav-dot.active {
+  background: #4361ee;
+  width: 28px;
+  border-radius: 4px;
+}
+
+.nav-label {
+  font-size: 14px;
+  color: #444;
+  font-family: 'Manrope', sans-serif;
+  min-width: 60px;
+  text-align: center;
+}
+
+/* ─── PROGRESS BAR ─── */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: #111;
+  z-index: 2000;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4361ee, #7b9fff);
+  transition: width 0.5s ease;
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes countUp {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.slide.active .animate-1 { animation: fadeUp 0.6s ease 0.1s both; }
+.slide.active .animate-2 { animation: fadeUp 0.6s ease 0.25s both; }
+.slide.active .animate-3 { animation: fadeUp 0.6s ease 0.4s both; }
+.slide.active .animate-4 { animation: fadeUp 0.6s ease 0.55s both; }
+.slide.active .animate-5 { animation: fadeUp 0.6s ease 0.7s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.active [class*="animate-"] { animation: none; }
+}
+
+@media print {
+  .nav-controls, .progress-bar { display: none; }
+  .slide {
+    position: static;
+    width: 1920px; height: 1080px;
+    page-break-after: always;
+    visibility: visible;
+    opacity: 1;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- Progress Bar -->
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width:25%"></div>
+</div>
+
+<div class="deck-stage" id="deckStage">
+
+  <!-- ══════════════════════════════════════════════
+       SLIDE 1 — COVER
+  ══════════════════════════════════════════════ -->
+  <div class="slide active" id="slide-1">
+    <div class="s1-header animate-1">
+      <span class="s1-logo">GLOBAL FINANCE REPORT</span>
+      <span class="s1-date">Q4 · 2024</span>
+    </div>
+
+    <div class="s1-body">
+      <div class="s1-left">
+        <div class="s1-tag animate-2">تقرير مالي شامل</div>
+        <h1 class="s1-title animate-3">
+          التضخم<br><span>المالي</span><br>العالمي
+        </h1>
+        <p class="s1-subtitle animate-4">
+          تحليل معمّق لاتجاهات التضخم<br>وتأثيراتها على الاقتصاد العالمي
+        </p>
+      </div>
+
+      <div class="s1-right">
+        <div class="kpi-card animate-3">
+          <div class="kpi-label">معدل التضخم العالمي</div>
+          <div class="kpi-value" id="kpi1">6.8<span class="unit">%</span></div>
+          <div class="kpi-change up">↑ 2024 متوسط سنوي</div>
+        </div>
+        <div class="kpi-card animate-3">
+          <div class="kpi-label">أعلى معدل (الأرجنتين)</div>
+          <div class="kpi-value" id="kpi2">211<span class="unit">%</span></div>
+          <div class="kpi-change up">↑ أزمة حادة</div>
+        </div>
+        <div class="kpi-card animate-4">
+          <div class="kpi-label">أدنى معدل (اليابان)</div>
+          <div class="kpi-value" id="kpi3">2.1<span class="unit">%</span></div>
+          <div class="kpi-change down">↓ مستقر</div>
+        </div>
+        <div class="kpi-card animate-4">
+          <div class="kpi-label">الاقتصادات المتأثرة</div>
+          <div class="kpi-value" id="kpi4">147<span class="unit"> دولة</span></div>
+          <div class="kpi-change up">↑ تضخم فوق الهدف</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s1-footer animate-5">
+      <span class="s1-footer-text">المصدر: صندوق النقد الدولي · البنك الدولي · 2024</span>
+      <span class="slide-counter">01 / 04</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SLIDE 2 — LINE CHART: GLOBAL TRENDS
+  ══════════════════════════════════════════════ -->
+  <div class="slide" id="slide-2">
+    <div class="slide-header">
+      <span class="slide-section-num animate-1">02</span>
+      <div class="slide-title-block animate-2">
+        <h2 class="slide-title">اتجاهات التضخم <span>العالمي</span></h2>
+        <p class="slide-desc">معدلات التضخم في الاقتصادات الكبرى — 2020 إلى 2024</p>
+      </div>
+    </div>
+
+    <div class="slide-body">
+      <div class="chart-container animate-3">
+        <div class="chart-title">معدل التضخم السنوي (%) — مقارنة دولية</div>
+        <div class="chart-canvas-wrap">
+          <canvas id="lineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="stats-column">
+        <div class="stat-box animate-3">
+          <div>
+            <div class="stat-box-label">ذروة التضخم الأمريكي</div>
+            <div class="stat-box-value" style="color:#4361ee">9.1%</div>
+            <div class="stat-box-sub">يونيو 2022 — أعلى مستوى منذ 40 عاماً</div>
+          </div>
+        </div>
+        <div class="stat-box animate-4">
+          <div>
+            <div class="stat-box-label">ذروة التضخم الأوروبي</div>
+            <div class="stat-box-value" style="color:#e63946">10.6%</div>
+            <div class="stat-box-sub">أكتوبر 2022 — أزمة الطاقة الكبرى</div>
+          </div>
+        </div>
+        <div class="stat-box animate-5">
+          <div>
+            <div class="stat-box-label">التضخم في الأسواق الناشئة</div>
+            <div class="stat-box-value" style="color:#ff9f1c">14.2%</div>
+            <div class="stat-box-sub">متوسط 2022 — أزمة الديون والعملة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer animate-5">
+      <span class="footer-source">المصدر: IMF World Economic Outlook · OECD Data 2024</span>
+      <span class="slide-counter">02 / 04</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SLIDE 3 — BAR + DONUT: REGIONS & CAUSES
+  ══════════════════════════════════════════════ -->
+  <div class="slide" id="slide-3">
+    <div class="slide-header">
+      <span class="slide-section-num animate-1">03</span>
+      <div class="slide-title-block animate-2">
+        <h2 class="slide-title">المقارنة الإقليمية <span>وأسباب التضخم</span></h2>
+        <p class="slide-desc">توزيع التضخم جغرافياً والعوامل المحركة له</p>
+      </div>
+    </div>
+
+    <div class="two-chart-body">
+      <div class="chart-container animate-3">
+        <div class="chart-title">معدل التضخم حسب المنطقة الجغرافية 2024 (%)</div>
+        <div class="chart-canvas-wrap">
+          <canvas id="barChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-container animate-4">
+        <div class="chart-title">أسباب التضخم العالمي — توزيع الأثر (%)</div>
+        <div class="chart-canvas-wrap">
+          <canvas id="donutChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer animate-5">
+      <span class="footer-source">المصدر: World Bank · BIS Quarterly Review · 2024</span>
+      <span class="slide-counter">03 / 04</span>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════
+       SLIDE 4 — FORECAST & IMPACT
+  ══════════════════════════════════════════════ -->
+  <div class="slide" id="slide-4">
+    <div class="slide-header">
+      <span class="slide-section-num animate-1">04</span>
+      <div class="slide-title-block animate-2">
+        <h2 class="slide-title">التوقعات <span>والتأثيرات</span></h2>
+        <p class="slide-desc">مسار التضخم المتوقع 2024–2027 وتداعياته الاقتصادية</p>
+      </div>
+    </div>
+
+    <div class="s4-body">
+      <div class="s4-top animate-3">
+        <div class="chart-title">توقعات معدل التضخم العالمي 2022–2027 (%)</div>
+        <div style="width:100%; height: calc(100% - 44px); position:relative;">
+          <canvas id="forecastChart"></canvas>
+        </div>
+      </div>
+
+      <div class="s4-bottom">
+        <div class="impact-card animate-3">
+          <div class="impact-icon" style="background:rgba(67,97,238,0.15)">💰</div>
+          <div class="impact-card-title">القوة الشرائية</div>
+          <div class="impact-card-desc">انخفاض 18% في القوة الشرائية للطبقة المتوسطة خلال 2021–2023</div>
+        </div>
+        <div class="impact-card animate-4">
+          <div class="impact-icon" style="background:rgba(230,57,70,0.15)">📈</div>
+          <div class="impact-card-title">أسعار الفائدة</div>
+          <div class="impact-card-desc">رفعت 42 بنكاً مركزياً أسعار الفائدة لمحاربة التضخم بشكل تاريخي</div>
+        </div>
+        <div class="impact-card animate-4">
+          <div class="impact-icon" style="background:rgba(46,196,182,0.15)">🏦</div>
+          <div class="impact-card-title">سوق الإسكان</div>
+          <div class="impact-card-desc">ارتفاع تكاليف التمويل العقاري 65% مع ارتفاع معدلات الفائدة</div>
+        </div>
+        <div class="impact-card animate-5">
+          <div class="impact-icon" style="background:rgba(255,159,28,0.15)">🌍</div>
+          <div class="impact-card-title">التوقع 2027</div>
+          <div class="impact-card-desc">يتوقع صندوق النقد الدولي عودة التضخم لمستوى 3.2% بحلول 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-footer animate-5">
+      <span class="footer-source">المصدر: IMF World Economic Outlook Oct 2024 · Federal Reserve Projections</span>
+      <span class="slide-counter">04 / 04</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<div class="nav-controls">
+  <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>←</button>
+  <div class="nav-dots">
+    <div class="nav-dot active" onclick="goTo(0)"></div>
+    <div class="nav-dot" onclick="goTo(1)"></div>
+    <div class="nav-dot" onclick="goTo(2)"></div>
+    <div class="nav-dot" onclick="goTo(3)"></div>
+  </div>
+  <button class="nav-btn" id="nextBtn" onclick="navigate(1)">→</button>
+  <span class="nav-label" id="navLabel">01 / 04</span>
+</div>
+
+<script>
+// ─── STAGE SCALING ───────────────────────────────────
+function scaleStage() {
+  const stage = document.getElementById('deckStage');
+  const scaleX = window.innerWidth / 1920;
+  const scaleY = window.innerHeight / 1080;
+  const scale = Math.min(scaleX, scaleY);
+  const offsetX = (window.innerWidth - 1920 * scale) / 2;
+  const offsetY = (window.innerHeight - 1080 * scale) / 2;
+  stage.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+}
+window.addEventListener('resize', scaleStage);
+scaleStage();
+
+// ─── NAVIGATION ──────────────────────────────────────
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const navLabel = document.getElementById('navLabel');
+const progressFill = document.getElementById('progressFill');
+const chartsInit = {};
+
+function goTo(n) {
+  if (n < 0 || n >= slides.length) return;
+  slides[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = n;
+  slides[current].classList.add('active');
+  dots[current].classList.add('active');
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === slides.length - 1;
+  navLabel.textContent = `0${current + 1} / 04`;
+  progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+  initChart(current);
+}
+
+function navigate(dir) { goTo(current + dir); }
+
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); navigate(1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); navigate(-1); }
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].clientX;
+  if (Math.abs(diff) > 60) navigate(diff > 0 ? 1 : -1);
+});
+
+// ─── CHART.JS DEFAULTS ───────────────────────────────
+Chart.defaults.color = '#666';
+Chart.defaults.font.family = "'Manrope', 'Cairo', sans-serif";
+Chart.defaults.font.size = 14;
+
+const COLORS = {
+  blue:   '#4361ee',
+  red:    '#e63946',
+  teal:   '#2ec4b6',
+  orange: '#ff9f1c',
+  purple: '#9b5de5',
+  green:  '#06d6a0',
+};
+
+function hexToRgba(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ─── CHART INIT ROUTER ───────────────────────────────
+function initChart(idx) {
+  if (chartsInit[idx]) return;
+  chartsInit[idx] = true;
+  if (idx === 1) buildLineChart();
+  if (idx === 2) { buildBarChart(); buildDonutChart(); }
+  if (idx === 3) buildForecastChart();
+}
+initChart(0); // slide 1 has no chart
+
+// ─── LINE CHART (SLIDE 2) ─────────────────────────────
+function buildLineChart() {
+  const ctx = document.getElementById('lineChart').getContext('2d');
+  const labels = ['2020', '2021', '2022', '2023', '2024'];
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: '🇺🇸 الولايات المتحدة',
+          data: [1.2, 4.7, 8.0, 4.1, 3.3],
+          borderColor: COLORS.blue,
+          backgroundColor: hexToRgba(COLORS.blue, 0.1),
+          borderWidth: 3,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          tension: 0.4,
+          fill: true,
+        },
+        {
+          label: '🇪🇺 منطقة اليورو',
+          data: [0.3, 2.6, 8.4, 5.4, 2.6],
+          borderColor: COLORS.red,
+          backgroundColor: hexToRgba(COLORS.red, 0.08),
+          borderWidth: 3,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          tension: 0.4,
+          fill: true,
+        },
+        {
+          label: '🇬🇧 المملكة المتحدة',
+          data: [0.9, 2.5, 9.1, 6.7, 2.9],
+          borderColor: COLORS.orange,
+          backgroundColor: hexToRgba(COLORS.orange, 0.08),
+          borderWidth: 3,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          tension: 0.4,
+          fill: false,
+        },
+        {
+          label: '🌏 الأسواق الناشئة',
+          data: [5.1, 6.7, 11.0, 8.5, 7.8],
+          borderColor: COLORS.teal,
+          backgroundColor: hexToRgba(COLORS.teal, 0.08),
+          borderWidth: 3,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+          tension: 0.4,
+          fill: false,
+        },
+        {
+          label: '🌐 المتوسط العالمي',
+          data: [3.2, 4.4, 8.7, 6.8, 5.9],
+          borderColor: COLORS.purple,
+          borderWidth: 2.5,
+          borderDash: [8, 4],
+          pointRadius: 5,
+          pointHoverRadius: 8,
+          tension: 0.4,
+          fill: false,
+        },
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 1200, easing: 'easeInOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            color: '#aaa',
+            padding: 20,
+            font: { size: 15, weight: '600' },
+            usePointStyle: true,
+            pointStyleWidth: 12,
+          }
+        },
+        tooltip: {
+          backgroundColor: '#1a1a1a',
+          borderColor: '#333',
+          borderWidth: 1,
+          padding: 14,
+          titleColor: '#fff',
+          bodyColor: '#ccc',
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}%`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#1a1a1a' },
+          ticks: { color: '#666', font: { size: 16, weight: '600' } }
+        },
+        y: {
+          grid: { color: '#1a1a1a' },
+          ticks: {
+            color: '#666',
+            font: { size: 14 },
+            callback: v => v + '%'
+          },
+          min: 0,
+          max: 14,
+        }
+      }
+    }
+  });
+}
+
+// ─── BAR CHART (SLIDE 3) ──────────────────────────────
+function buildBarChart() {
+  const ctx = document.getElementById('barChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [
+        'أمريكا اللاتينية', 'أفريقيا جنوب الصحراء',
+        'جنوب آسيا', 'الشرق الأوسط وشمال أفريقيا',
+        'أوروبا الشرقية', 'جنوب شرق آسيا',
+        'الاقتصادات المتقدمة', 'الخليج العربي'
+      ],
+      datasets: [{
+        label: 'معدل التضخم 2024 (%)',
+        data: [28.4, 16.7, 11.2, 8.9, 7.6, 5.3, 3.1, 2.4],
+        backgroundColor: [
+          COLORS.red, hexToRgba(COLORS.red,0.8),
+          COLORS.orange, hexToRgba(COLORS.orange,0.8),
+          COLORS.blue, hexToRgba(COLORS.blue,0.8),
+          COLORS.teal, hexToRgba(COLORS.teal,0.8),
+        ],
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 1400, easing: 'easeInOutQuart' },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a1a1a',
+          borderColor: '#333',
+          borderWidth: 1,
+          padding: 12,
+          titleColor: '#fff',
+          bodyColor: '#ccc',
+          callbacks: {
+            label: ctx => ` معدل التضخم: ${ctx.parsed.x}%`
+          }
+        },
+        datalabels: false,
+      },
+      scales: {
+        x: {
+          grid: { color: '#1a1a1a' },
+          ticks: {
+            color: '#666',
+            callback: v => v + '%',
+            font: { size: 14 }
+          },
+          max: 35,
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#aaa', font: { size: 14, weight: '600' } }
+        }
+      }
+    }
+  });
+}
+
+// ─── DONUT CHART (SLIDE 3) ────────────────────────────
+function buildDonutChart() {
+  const ctx = document.getElementById('donutChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: [
+        'أسعار الطاقة والوقود',
+        'أزمة سلاسل التوريد',
+        'التوسع النقدي (كوفيد)',
+        'ارتفاع أسعار الغذاء',
+        'أزمة الإسكان',
+        'عوامل أخرى'
+      ],
+      datasets: [{
+        data: [28, 22, 18, 16, 10, 6],
+        backgroundColor: [
+          COLORS.red, COLORS.orange,
+          COLORS.blue, COLORS.teal,
+          COLORS.purple, '#444'
+        ],
+        borderColor: '#0a0a0a',
+        borderWidth: 4,
+        hoverOffset: 16,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      animation: { duration: 1400, easing: 'easeInOutQuart' },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color: '#aaa',
+            padding: 16,
+            font: { size: 14, weight: '500' },
+            usePointStyle: true,
+            pointStyleWidth: 10,
+          }
+        },
+        tooltip: {
+          backgroundColor: '#1a1a1a',
+          borderColor: '#333',
+          borderWidth: 1,
+          padding: 12,
+          titleColor: '#fff',
+          bodyColor: '#ccc',
+          callbacks: {
+            label: ctx => ` ${ctx.label}: ${ctx.parsed}%`
+          }
+        }
+      }
+    }
+  });
+}
+
+// ─── FORECAST CHART (SLIDE 4) ─────────────────────────
+function buildForecastChart() {
+  const ctx = document.getElementById('forecastChart').getContext('2d');
+  const labels = ['2022', '2023', '2024', '2025*', '2026*', '2027*'];
+
+  const gradBlue = ctx.createLinearGradient(0,0,0,300);
+  gradBlue.addColorStop(0, hexToRgba(COLORS.blue, 0.35));
+  gradBlue.addColorStop(1, hexToRgba(COLORS.blue, 0.01));
+
+  const gradTeal = ctx.createLinearGradient(0,0,0,300);
+  gradTeal.addColorStop(0, hexToRgba(COLORS.teal, 0.25));
+  gradTeal.addColorStop(1, hexToRgba(COLORS.teal, 0.01));
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: '🌐 التضخم الفعلي والمتوقع',
+          data: [8.7, 6.8, 5.9, 4.8, 3.5, 3.2],
+          borderColor: COLORS.blue,
+          backgroundColor: gradBlue,
+          borderWidth: 3,
+          pointRadius: [6,6,6,8,8,8],
+          pointBackgroundColor: ['#4361ee','#4361ee','#4361ee','#7b9fff','#7b9fff','#7b9fff'],
+          pointBorderColor: '#0a0a0a',
+          pointBorderWidth: 2,
+          pointHoverRadius: 10,
+          tension: 0.4,
+          fill: true,
+        },
+        {
+          label: '🏦 هدف البنوك المركزية',
+          data: [2, 2, 2, 2, 2, 2],
+          borderColor: COLORS.teal,
+          backgroundColor: gradTeal,
+          borderWidth: 2,
+          borderDash: [10, 5],
+          pointRadius: 0,
+          tension: 0,
+          fill: true,
+        },
+        {
+          label: '📉 سيناريو التشديد النقدي',
+          data: [8.7, 6.2, 5.0, 3.8, 2.8, 2.5],
+          borderColor: COLORS.orange,
+          borderWidth: 2,
+          borderDash: [5, 5],
+          pointRadius: 4,
+          tension: 0.4,
+          fill: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 1600, easing: 'easeInOutQuart' },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: {
+            color: '#aaa',
+            padding: 24,
+            font: { size: 15, weight: '600' },
+            usePointStyle: true,
+            pointStyleWidth: 14,
+          }
+        },
+        tooltip: {
+          backgroundColor: '#1a1a1a',
+          borderColor: '#333',
+          borderWidth: 1,
+          padding: 14,
+          titleColor: '#fff',
+          bodyColor: '#ccc',
+          callbacks: {
+            label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}%`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: '#1a1a1a' },
+          ticks: { color: '#666', font: { size: 16, weight: '600' } }
+        },
+        y: {
+          grid: { color: '#1a1a1a' },
+          ticks: {
+            color: '#666',
+            callback: v => v + '%',
+            font: { size: 14 }
+          },
+          min: 0,
+          max: 12,
+        }
+      }
+    }
+  });
+}
+
+// ─── ANIMATED KPI COUNTERS ────────────────────────────
+function animateCounter(el, target, suffix, duration) {
+  const isFloat = target % 1 !== 0;
+  const start = performance.now();
+  function update(time) {
+    const progress = Math.min((time - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const val = isFloat ? (eased * target).toFixed(1) : Math.round(eased * target);
+    el.innerHTML = val + '<span class="unit">' + suffix + '</span>';
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// Trigger counters when slide 1 is visible
+setTimeout(() => {
+  animateCounter(document.getElementById('kpi1'), 6.8, '%', 1500);
+  animateCounter(document.getElementById('kpi2'), 211, '%', 2000);
+  animateCounter(document.getElementById('kpi3'), 2.1, '%', 1200);
+  animateCounter(document.getElementById('kpi4'), 147, ' دولة', 1800);
+
+  document.querySelectorAll('.kpi-card').forEach((card, i) => {
+    setTimeout(() => card.classList.add('animated'), 300 + i * 150);
+  });
+}, 400);
+</script>
+</body>
+</html>
